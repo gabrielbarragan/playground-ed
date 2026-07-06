@@ -67,6 +67,10 @@ class ChallengeHandler:
         )
 
     @staticmethod
+    def get_attempt_course_id(attempt_id: str) -> Optional[str]:
+        return process.get_attempt_course_id(attempt_id)
+
+    @staticmethod
     def approve(attempt_id: str, reviewer_id: str, feedback: str) -> dict:
         return process.review_submission(attempt_id, reviewer_id, approved=True, feedback=feedback)
 

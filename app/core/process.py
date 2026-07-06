@@ -182,36 +182,70 @@ class InteractiveExecutor:
                 os.unlink(tmp_path)
 
     async def _stream_pipe(self, pipe, msg_type: str, websocket) -> None:
+        """
+        Lee por chunks (no por líneas): un prompt de input() no termina en '\\n',
+        así que leer con readline() lo deja atascado en el buffer hasta que llega
+        la siguiente línea, y el usuario ve "esperando respuesta" sin ver el prompt.
+        Los comandos gfx sí necesitan la línea completa, por eso se bufferean aparte.
+        """
         total = 0
         _GFX_PREFIX = b"__GFX__:"
+        buffer = b""
         try:
             while True:
-                line = await pipe.readline()
-                if not line:
+                chunk = await pipe.read(4096)
+                if not chunk:
                     break
-                total += len(line)
+                total += len(chunk)
                 if total > self.MAX_OUTPUT:
                     await self._send(websocket, {
                         "type": "stderr",
                         "data": "\n[Salida truncada: límite de 50 KB alcanzado]\n",
                     })
                     break
-                if msg_type == "stderr":
-                    self._stderr_lines.append(line.decode("utf-8", errors="replace"))
-                if msg_type == "stdout" and line.startswith(_GFX_PREFIX):
-                    payload = line[len(_GFX_PREFIX):].decode("utf-8", errors="replace").strip()
-                    try:
-                        await self._send(websocket, {
-                            "type": "gfx",
-                            "data": json.loads(payload),
-                        })
-                    except json.JSONDecodeError:
-                        pass
-                else:
+
+                if msg_type != "stdout":
+                    self._stderr_lines.append(chunk.decode("utf-8", errors="replace"))
                     await self._send(websocket, {
                         "type": msg_type,
-                        "data": line.decode("utf-8", errors="replace"),
+                        "data": chunk.decode("utf-8", errors="replace"),
                     })
+                    continue
+
+                buffer += chunk
+                prefix_len = len(_GFX_PREFIX)
+                while buffer:
+                    newline_idx = buffer.find(b"\n")
+                    if newline_idx == -1:
+                        # Línea incompleta (p.ej. el prompt de un input()). Solo la
+                        # entregamos ya si no puede terminar siendo un comando gfx.
+                        if buffer.startswith(_GFX_PREFIX):
+                            break  # falta el resto de la línea del comando gfx
+                        if len(buffer) < prefix_len and _GFX_PREFIX.startswith(buffer):
+                            break  # podría ser un prefijo __GFX__: parcial
+                        data, buffer = buffer, b""
+                        await self._send(websocket, {
+                            "type": msg_type,
+                            "data": data.decode("utf-8", errors="replace"),
+                        })
+                        break
+
+                    line = buffer[:newline_idx + 1]
+                    buffer = buffer[newline_idx + 1:]
+                    if line.startswith(_GFX_PREFIX):
+                        payload = line[prefix_len:].decode("utf-8", errors="replace").strip()
+                        try:
+                            await self._send(websocket, {
+                                "type": "gfx",
+                                "data": json.loads(payload),
+                            })
+                        except json.JSONDecodeError:
+                            pass
+                    else:
+                        await self._send(websocket, {
+                            "type": msg_type,
+                            "data": line.decode("utf-8", errors="replace"),
+                        })
         except Exception:
             pass
 

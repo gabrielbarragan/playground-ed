@@ -123,9 +123,8 @@ const hasActiveFilters = computed(() => filterCourse.value !== '' || filterChall
 const courseOptions = computed(() => {
   const map = new Map<string, { id: string; name: string }>()
   for (const s of submissions.value) {
-    for (const c of s.challenge.courses ?? []) {
-      if (!map.has(c.id)) map.set(c.id, { id: c.id, name: c.name })
-    }
+    const c = s.user.course
+    if (c && !map.has(c.id)) map.set(c.id, { id: c.id, name: c.name })
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
 })
@@ -133,10 +132,7 @@ const courseOptions = computed(() => {
 const challengeOptions = computed(() => {
   const map = new Map<string, { id: string; title: string }>()
   for (const s of submissions.value) {
-    if (filterCourse.value) {
-      const inCourse = (s.challenge.courses ?? []).some((c: any) => c.id === filterCourse.value)
-      if (!inCourse) continue
-    }
+    if (filterCourse.value && s.user.course?.id !== filterCourse.value) continue
     if (!map.has(s.challenge.id)) {
       map.set(s.challenge.id, { id: s.challenge.id, title: s.challenge.title })
     }
@@ -148,9 +144,7 @@ const filtered = computed(() => {
   let list = submissions.value
 
   if (filterCourse.value) {
-    list = list.filter(s =>
-      (s.challenge.courses ?? []).some((c: any) => c.id === filterCourse.value)
-    )
+    list = list.filter(s => s.user.course?.id === filterCourse.value)
   }
   if (filterChallenge.value) {
     list = list.filter(s => s.challenge.id === filterChallenge.value)
