@@ -150,6 +150,11 @@ def get_student_challenges(user_id: str) -> dict:
         if cid not in attempts_map:
             attempts_map[cid] = a
 
+    pending_review_map: dict = {
+        str(a.challenge.id): a
+        for a in ChallengeAttempt.objects(user=user, review_status="pending")
+    }
+
     solved = []
     pending = []
 
@@ -169,6 +174,7 @@ def get_student_challenges(user_id: str) -> dict:
             })
         else:
             total_attempts = ChallengeAttempt.objects(user=user, challenge=c).count()
+            pr = pending_review_map.get(cid)
             pending.append({
                 "challenge_id": cid,
                 "title": c.title,
@@ -176,6 +182,12 @@ def get_student_challenges(user_id: str) -> dict:
                 "points": c.points,
                 "total_attempts": total_attempts,
                 "requires_review": c.requires_review,
+                "pending_review": {
+                    "attempt_id": str(pr.id),
+                    "code": pr.code,
+                    "attempt_number": pr.attempt_number,
+                    "submitted_at": pr.submitted_at.isoformat(),
+                } if pr else None,
             })
 
     return {

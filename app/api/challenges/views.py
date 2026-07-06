@@ -17,6 +17,21 @@ submissions_router = APIRouter(prefix="/api/v1/admin/submissions", tags=["Admin 
 student_router = APIRouter(prefix="/api/v1/challenges", tags=["Challenges"])
 
 
+def _check_attempt_access(attempt_id: str, ctx: UserContext) -> None:
+    """Verifica que el docente tenga acceso al curso del estudiante dueño del intento."""
+    course_ids = get_admin_course_ids(ctx)
+    if course_ids is None:
+        return
+    owner_course_id = ChallengeHandler.get_attempt_course_id(attempt_id)
+    if owner_course_id is None:
+        return  # el intento no existe; que falle más adelante con el error habitual
+    if owner_course_id not in course_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tenés acceso al curso de este estudiante",
+        )
+
+
 # ── Challenge CRUD ─────────────────────────────────────────────────────────────
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -164,6 +179,7 @@ async def approve_submission(
     ctx: UserContext = Depends(get_current_admin),
 ):
     """Aprueba un intento manual. Acredita puntos si es el primer pase."""
+    _check_attempt_access(attempt_id, ctx)
     try:
         return ChallengeHandler.approve(attempt_id, reviewer_id=ctx.id, feedback=body.feedback)
     except ValueError as e:
@@ -177,6 +193,7 @@ async def reject_submission(
     ctx: UserContext = Depends(get_current_admin),
 ):
     """Rechaza un intento manual. No acredita puntos."""
+    _check_attempt_access(attempt_id, ctx)
     try:
         return ChallengeHandler.reject(attempt_id, reviewer_id=ctx.id, feedback=body.feedback)
     except ValueError as e:

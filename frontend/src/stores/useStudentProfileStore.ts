@@ -47,8 +47,8 @@ export const useStudentProfileStore = defineStore('studentProfile', () => {
     }
   }
 
-  async function loadChallenges() {
-    if (!userId.value || challenges.value) return
+  async function loadChallenges(force = false) {
+    if (!userId.value || (challenges.value && !force)) return
     loadingChallenges.value = true
     try {
       challenges.value = await studentProfileApi.getChallenges(userId.value)

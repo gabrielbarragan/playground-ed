@@ -73,6 +73,7 @@ def _serialize_attempt(attempt) -> dict:
             reviewer = {"id": str(u.id), "first_name": u.first_name, "last_name": u.last_name}
         except Exception:
             pass
+    course = attempt.user.course
     return {
         "id": str(attempt.id),
         "user": {
@@ -80,6 +81,7 @@ def _serialize_attempt(attempt) -> dict:
             "first_name": attempt.user.first_name,
             "last_name": attempt.user.last_name,
             "email": attempt.user.email,
+            "course": {"id": str(course.id), "name": course.name, "code": course.code} if course else None,
         },
         "challenge": {
             "id": str(attempt.challenge.id),
@@ -274,10 +276,7 @@ def list_pending_reviews(
     if challenge_id:
         attempts = [a for a in attempts if str(a.challenge.id) == challenge_id]
     if course_id:
-        attempts = [
-            a for a in attempts
-            if any(str(c.id) == course_id for c in (a.challenge.courses or []))
-        ]
+        attempts = [a for a in attempts if str(a.user.course.id) == course_id]
     if admin_course_ids is not None:
         attempts = [
             a for a in attempts
@@ -487,6 +486,14 @@ async def submit_challenge(challenge_id: str, user_id: str, code: str) -> dict:
     ).save()
 
     return _serialize_attempt(attempt)
+
+
+def get_attempt_course_id(attempt_id: str) -> Optional[str]:
+    """Curso del estudiante dueño del intento — usado para validar el scope del docente revisor."""
+    attempt = _attempts.get_by_id(attempt_id)
+    if not attempt or not attempt.user.course:
+        return None
+    return str(attempt.user.course.id)
 
 
 def review_submission(

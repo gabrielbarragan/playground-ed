@@ -1,5 +1,47 @@
 # Changelog
 
+## Revisión de retos pendientes desde el perfil del estudiante
+
+- **Fecha**: 2026-07-05
+- **Rama**: `fix/code-execution-with-string-inputs`
+
+### Cambios
+
+- feat(api): `get_student_challenges()` incluye `pending_review` (`attempt_id`, `code`, `attempt_number`, `submitted_at`) por reto pendiente que ya tiene un envío esperando revisión manual
+- feat(api): agregar `get_attempt_course_id()` en `challenges/process.py` y su passthrough en `ChallengeHandler`, para resolver el curso del estudiante dueño de un intento
+- fix(api): agregar validación de scoping por curso (`_check_attempt_access`) en los endpoints `PUT /admin/submissions/{id}/approve` y `/reject` — responden 403 si el docente no tiene acceso al curso del estudiante dueño del intento
+- feat(frontend): botón "Revisar" en retos pendientes con envío, con sección inline (código enviado, comentario, Cancelar/Rechazar/Aprobar) en `StudentChallengesPanel.vue`
+- feat(frontend): resaltar visualmente el chip "Manual" cuando el reto tiene un envío esperando revisión
+- feat(frontend): agregar `loadChallenges(force)` en `useStudentProfileStore.ts` para forzar el refetch de retos tras aprobar/rechazar
+
+---
+
+## Fix del filtro de curso en revisión de envíos
+
+- **Fecha**: 2026-07-05
+- **Rama**: `fix/code-execution-with-string-inputs`
+
+### Cambios
+
+- fix(api): `_serialize_attempt()` en `challenges/process.py` ahora incluye `user.course` (`id`, `name`, `code`) en la respuesta
+- fix(api): `list_pending_reviews()` filtra `course_id` por `user.course.id` en vez de `challenge.courses` — antes, un reto asignado a varios cursos hacía que el filtro mostrara estudiantes de cursos distintos al seleccionado
+- fix(frontend): `Attempt.user` incluye `course` en `types/challenges.d.ts`
+- fix(frontend): `courseOptions` y el filtro `filtered` en `SubmissionsPanel.vue` ahora usan `s.user.course` en vez de `s.challenge.courses`
+
+---
+
+## Fix de ejecución de código con `input()` y strings
+
+- **Fecha**: 2026-07-05
+- **Rama**: `fix/code-execution-with-string-inputs`
+
+### Cambios
+
+- fix(api): reemplazar `pipe.readline()` por lectura en chunks (`pipe.read()`) en `InteractiveExecutor._stream_pipe()` — el prompt de `input("...")` no termina en `\n`, así que quedaba atascado en el buffer del backend y nunca se mostraba hasta después de que el estudiante ya había respondido
+- fix(api): mantener el buffering por línea completa solo para los comandos gráficos `__GFX__:`, evitando que se rompa su detección cuando llegan mezclados con texto normal dentro del mismo chunk
+
+---
+
 ## Tour interactivo de onboarding
 
 - **Fecha**: 2026-06-25
