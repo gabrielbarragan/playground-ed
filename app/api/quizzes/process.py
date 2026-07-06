@@ -391,6 +391,7 @@ def list_quizzes_for_user(user_id: str) -> dict:
             "questions_to_show": q.questions_to_show if q.use_random_bank else None,
             "status": status,
             "courses": courses,
+            "created_at": q.created_at.isoformat(),
         })
 
     return {"total": len(result), "quizzes": result}

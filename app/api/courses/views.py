@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 
 from app.api.courses.handler import CourseHandler
 from app.api.courses.serializer import CourseInSerializer
+from app.core.auth import get_current_user, UserContext
 
 router = APIRouter(prefix="/api/v1/courses", tags=["Courses"])
 
@@ -10,6 +11,11 @@ router = APIRouter(prefix="/api/v1/courses", tags=["Courses"])
 @router.get("/")
 async def list_courses():
     return CourseHandler.list_active()
+
+
+@router.get("/available")
+async def list_available_courses(_: UserContext = Depends(get_current_user)):
+    return CourseHandler.list_active_with_teachers()
 
 
 @router.get("/{course_id}")

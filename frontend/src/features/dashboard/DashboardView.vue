@@ -25,6 +25,15 @@
       </div>
     </header>
 
+    <!-- Tabs -->
+    <nav class="dash-tabs">
+      <button
+        v-for="tab in TABS" :key="tab.id"
+        class="dash-tab" :class="{ 'dash-tab--active': activeTab === tab.id }"
+        @click="activeTab = tab.id"
+      >{{ tab.label }}</button>
+    </nav>
+
     <!-- Loading -->
     <div v-if="loading" class="page-loading">
       <span class="big-spinner" />
@@ -32,6 +41,7 @@
     </div>
 
     <main v-else class="dash-body">
+      <template v-if="activeTab === 'resumen'">
       <!-- Stats row -->
       <section class="stats-row">
         <div class="stat-card">
@@ -171,6 +181,10 @@
           </p>
         </div>
       </section>
+      </template>
+
+      <MySnippetsTab v-if="activeTab === 'snippets'" />
+      <AvailableCoursesTab v-if="activeTab === 'cursos'" />
     </main>
 
     <!-- Profile sidebar -->
@@ -298,11 +312,21 @@ import { courseRequestsApi, type CourseChangeRequest } from '@/api/courseRequest
 import { useTour } from '@/composables/useTour'
 import { dashboardTourSteps } from '@/tours/dashboardTour'
 import type { Course } from '@/types/auth.d'
+import MySnippetsTab from './components/MySnippetsTab.vue'
+import AvailableCoursesTab from './components/AvailableCoursesTab.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
 const { shouldShowTour, startTour, resetTour } = useTour()
 const loading = ref(true)
+
+// ── Tabs ──────────────────────────────────────────────────
+const TABS = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'snippets', label: 'Mis Snippets' },
+  { id: 'cursos', label: 'Cursos' },
+]
+const activeTab = ref<'resumen' | 'snippets' | 'cursos'>('resumen')
 
 // ── Profile sidebar ──────────────────────────────────────
 const showProfile = ref(false)
@@ -521,6 +545,33 @@ onMounted(async () => {
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
 }
+
+/* ── Tabs ──────────────────────────────────────────────── */
+.dash-tabs {
+  display: flex;
+  gap: 0;
+  background: #181825;
+  border-bottom: 1px solid #313244;
+  padding: 0 1.5rem;
+  flex-shrink: 0;
+}
+
+.dash-tab {
+  padding: 0.65rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6c7086;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+
+.dash-tab:hover { color: #a6adc8; }
+.dash-tab--active { color: #cba6f7; border-bottom-color: #cba6f7; }
 
 /* ── Loading ───────────────────────────────────────────── */
 .page-loading {

@@ -1,5 +1,45 @@
 # Changelog
 
+## Vista de detalle de curso (Docente)
+
+- **Fecha**: 2026-07-05
+- **Rama**: `fix/code-execution-with-string-inputs`
+
+### Cambios
+
+- feat(api): agregar `AttemptQueryset.count_passed_users(challenge, user_ids)` en `challenges/querysets.py` — escopeado a los estudiantes de un curso puntual, no global
+- feat(api): agregar `QuizAttemptQueryset.count_by_quiz_scoped(quiz, user_ids)` en `quizzes/querysets.py`, mismo criterio de scoping
+- feat(api): agregar `get_course_detail()`, `list_available_challenges_for_course()` y `add_challenge_to_course()` en `admin/process.py`
+- feat(api): `add_challenge_to_course()` agrega el curso a `challenge.courses` de forma incremental (append), sin reemplazar la lista completa como hace `update_challenge()`
+- feat(api): agregar `AddChallengeToCourseSerializer` en `admin/serializer.py`
+- feat(api): agregar endpoints `GET /api/v1/admin/courses/{id}/detail`, `GET /api/v1/admin/courses/{id}/available-challenges` y `POST /api/v1/admin/courses/{id}/challenges`
+- feat(frontend): click en un curso de la pestaña "Cursos" del panel admin abre `CourseDetailPanel.vue` en lugar de la lista
+- feat(frontend): crear `CourseDetailPanel.vue` — stat cards (estudiantes/retos/evaluaciones), tabla de retos con ratio de aprobados sobre total de estudiantes, tabla de evaluaciones con ratio de respondieron, estados vacíos sin división por cero
+- feat(frontend): crear `AddChallengeToCourseModal.vue` — lista retos activos no asignados al curso, filtro de texto client-side, botón "Agregar" por fila
+- feat(frontend): agregar tipos `CourseDetail`, `CourseDetailChallenge`, `CourseDetailQuiz`, `AvailableChallenge` y métodos `getCourseDetail()`, `listAvailableChallenges()`, `addChallengeToCourse()` en `adminApi.ts`
+
+---
+
+## Organización de snippets, cursos, retos y evaluaciones (Estudiante)
+
+- **Fecha**: 2026-07-05
+- **Rama**: `fix/code-execution-with-string-inputs`
+
+### Cambios
+
+- feat(api): agregar `UserQueryset.get_teachers_by_course(course)` en `users/querysets.py`
+- feat(api): agregar `list_active_with_teachers()` en `courses/process.py` y endpoint `GET /api/v1/courses/available` (requiere autenticación) en `courses/views.py`, separado del `GET /api/v1/courses/` público existente
+- feat(api): incluir `created_at` por reto en `get_my_progress()` (`challenges/process.py`) y por evaluación en `list_quizzes_for_user()` (`quizzes/process.py`)
+- feat(frontend): agregar tipo `CourseWithTeachers` y método `listAvailable()` en `coursesApi.ts`
+- feat(frontend): agregar barra de tabs "Resumen / Mis Snippets / Cursos" en `DashboardView.vue`, contenido existente envuelto en tab "Resumen"
+- feat(frontend): crear `MySnippetsTab.vue` — buscador por título/tag, orden (más reciente/última edición/título), filtro por lenguaje, preview de código con expandir, botón "Abrir en Playground"
+- feat(frontend): crear `AvailableCoursesTab.vue` — listado de cursos activos con docente(s) a cargo, curso propio del estudiante destacado
+- feat(frontend): agregar toolbar de orden (fecha/puntos) y filtros (entregado/no entregado, manual/automática, chips para ocultar dificultad) en `ChallengesPanel.vue`
+- feat(frontend): agregar toolbar de orden (fecha/puntos) y filtro de estado (pendiente/completada/aprobada) en `QuizzesView.vue`
+- feat(frontend): agregar `created_at` a `ChallengeProgress` (`types/challenges.d.ts`) y `QuizProgress` (`types/quizzes.d.ts`)
+
+---
+
 ## Revisión de retos pendientes desde el perfil del estudiante
 
 - **Fecha**: 2026-07-05

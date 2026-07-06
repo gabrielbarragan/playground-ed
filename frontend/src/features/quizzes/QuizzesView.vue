@@ -27,17 +27,33 @@
         <div class="qv-toolbar">
           <h1 class="qv-section-title">
             Mis Evaluaciones
-            <span class="qv-count">{{ store.quizzes.length }}</span>
+            <span class="qv-count">{{ filteredSorted.length }}</span>
           </h1>
+          <div v-if="store.quizzes.length" class="qv-filters">
+            <select v-model="sortBy" class="qv-select">
+              <option value="recent">Más reciente</option>
+              <option value="points">Más puntos primero</option>
+            </select>
+            <select v-model="filterStatus" class="qv-select">
+              <option value="all">Todas</option>
+              <option value="pending">Pendientes</option>
+              <option value="completed">Completadas</option>
+              <option value="passed">Aprobadas</option>
+            </select>
+          </div>
         </div>
 
         <div v-if="!store.quizzes.length" class="qv-empty">
           No hay evaluaciones disponibles para tu curso por ahora.
         </div>
 
+        <div v-else-if="!filteredSorted.length" class="qv-empty">
+          No hay evaluaciones que coincidan con el filtro.
+        </div>
+
         <div v-else class="quizzes-grid">
           <QuizCard
-            v-for="q in store.quizzes"
+            v-for="q in filteredSorted"
             :key="q.id"
             :quiz="q"
             @respond="handleRespond"
@@ -89,6 +105,22 @@ const errorMsg = ref('')
 
 const activeQuiz = computed(() => store.activeQuiz)
 const lastAttempt = computed(() => store.lastAttempt)
+
+const sortBy = ref<'recent' | 'points'>('recent')
+const filterStatus = ref<'all' | 'pending' | 'completed' | 'passed'>('all')
+
+const filteredSorted = computed(() => {
+  let list = store.quizzes
+  if (filterStatus.value !== 'all') list = list.filter(q => q.status === filterStatus.value)
+
+  const sorted = [...list]
+  if (sortBy.value === 'points') {
+    sorted.sort((a, b) => (b.points_on_pass + b.points_on_complete) - (a.points_on_pass + a.points_on_complete))
+  } else {
+    sorted.sort((a, b) => b.created_at.localeCompare(a.created_at))
+  }
+  return sorted
+})
 
 let errorTimer: ReturnType<typeof setTimeout>
 function showError(msg: string) {
@@ -239,6 +271,22 @@ onMounted(() => store.fetchQuizzes())
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
   font-weight: 400;
+}
+
+.qv-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.qv-select {
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 6px;
+  color: #a6adc8;
+  padding: 0.35rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
 }
 
 .qv-empty {

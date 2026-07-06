@@ -87,7 +87,13 @@
 
       <!-- ── Cursos tab ─────────────────────────────────── -->
       <template v-if="activeTab === 'courses'">
-        <div class="courses-tab-layout">
+        <CourseDetailPanel
+          v-if="viewingCourseId"
+          :course-id="viewingCourseId"
+          @back="viewingCourseId = null"
+        />
+
+        <div v-else class="courses-tab-layout">
 
           <!-- Formulario -->
           <div class="section course-form-card">
@@ -120,13 +126,17 @@
             </h2>
             <div v-if="loadingCourses" class="table-loading"><span class="spinner" /> Cargando...</div>
             <ul v-else class="course-manage-list">
-              <li v-for="course in courses" :key="course.id" class="course-manage-item">
+              <li
+                v-for="course in courses" :key="course.id"
+                class="course-manage-item course-manage-item--clickable"
+                @click="viewingCourseId = course.id"
+              >
                 <div class="course-manage-info">
                   <span class="course-code">{{ course.code }}</span>
                   <span class="course-name">{{ course.name }}</span>
                   <span v-if="course.description" class="course-manage-desc">{{ course.description }}</span>
                 </div>
-                <div class="course-manage-actions">
+                <div class="course-manage-actions" @click.stop>
                   <span class="status-badge" :class="course.is_active ? 'status--active' : 'status--inactive'">
                     {{ course.is_active ? 'Activo' : 'Inactivo' }}
                   </span>
@@ -540,6 +550,7 @@ import StudentProfileDrawer from './components/StudentProfileDrawer.vue'
 import { useStudentProfileStore } from '@/stores/useStudentProfileStore'
 import AnalyticsPanel from './components/AnalyticsPanel.vue'
 import CourseRequestsPanel from './components/CourseRequestsPanel.vue'
+import CourseDetailPanel from './components/CourseDetailPanel.vue'
 import { useTour } from '@/composables/useTour'
 import { adminTourSteps } from '@/tours/adminTour'
 
@@ -705,6 +716,7 @@ function formatDate(iso: string): string {
 const courses = ref<AdminCourse[]>([])
 const loadingCourses = ref(false)
 const toggleCourseId = ref<string | null>(null)
+const viewingCourseId = ref<string | null>(null)
 const courseForm = ref({ name: '', code: '', description: '' })
 const courseSubmitting = ref(false)
 const courseError = ref('')
@@ -1580,6 +1592,12 @@ onMounted(async () => {
   border-radius: 8px;
   border: 1px solid #313244;
 }
+
+.course-manage-item--clickable {
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.course-manage-item--clickable:hover { border-color: #cba6f7; }
 
 .course-manage-info {
   display: flex;

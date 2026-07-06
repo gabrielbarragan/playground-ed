@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.core.auth import get_current_admin, get_admin_course_ids, UserContext
 from app.api.admin import process
-from app.api.admin.serializer import AdminChangeEmailSerializer
+from app.api.admin.serializer import AdminChangeEmailSerializer, AddChallengeToCourseSerializer
 from app.api.courses.serializer import CourseInSerializer
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Admin"])
@@ -76,6 +76,41 @@ async def toggle_course(
         return process.toggle_course(course_id)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/courses/{course_id}/detail")
+async def course_detail(
+    course_id: str,
+    _: UserContext = Depends(get_current_admin),
+):
+    try:
+        return process.get_course_detail(course_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/courses/{course_id}/available-challenges")
+async def available_challenges_for_course(
+    course_id: str,
+    _: UserContext = Depends(get_current_admin),
+):
+    try:
+        return process.list_available_challenges_for_course(course_id)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.post("/courses/{course_id}/challenges")
+async def add_challenge_to_course(
+    course_id: str,
+    body: AddChallengeToCourseSerializer,
+    _: UserContext = Depends(get_current_admin),
+):
+    try:
+        return process.add_challenge_to_course(course_id, body.challenge_id)
+    except ValueError as e:
+        code = status.HTTP_409_CONFLICT if "ya está asignado" in str(e) else status.HTTP_404_NOT_FOUND
+        raise HTTPException(status_code=code, detail=str(e))
 
 
 @router.put("/users/{user_id}/email")
