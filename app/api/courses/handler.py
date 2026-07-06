@@ -8,6 +8,10 @@ class CourseHandler:
         return process.list_active()
 
     @staticmethod
+    def list_active_with_teachers() -> list:
+        return process.list_active_with_teachers()
+
+    @staticmethod
     def get_by_id(course_id: str) -> Optional[dict]:
         return process.get_by_id(course_id)
 

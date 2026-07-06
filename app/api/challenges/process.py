@@ -365,6 +365,7 @@ def get_my_progress(user_id: str) -> dict:
             "has_auto_grading": len(c.test_cases) > 0,
             "status": "passed" if passed else ("pending_review" if pending else "unsolved"),
             "courses": [{"id": str(course.id), "name": course.name, "code": course.code} for course in c.courses],
+            "created_at": c.created_at.isoformat(),
         })
 
     solved = sum(1 for r in result if r["status"] == "passed")

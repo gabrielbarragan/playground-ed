@@ -49,6 +49,7 @@ export interface QuizProgress {
   questions_to_show: number | null
   status: 'pending' | 'completed' | 'passed'
   courses: { id: string; name: string; code: string }[]
+  created_at: string
 }
 
 export interface QuizAttempt {

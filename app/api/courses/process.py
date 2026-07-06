@@ -1,8 +1,10 @@
 from typing import Optional
 
 from app.api.courses.querysets import CourseQueryset
+from app.api.users.querysets import UserQueryset
 
 _courses = CourseQueryset()
+_users = UserQueryset()
 
 
 def _serialize(course) -> dict:
@@ -16,8 +18,21 @@ def _serialize(course) -> dict:
     }
 
 
+def _serialize_with_teachers(course) -> dict:
+    data = _serialize(course)
+    data["teachers"] = [
+        {"id": str(t.id), "first_name": t.first_name, "last_name": t.last_name}
+        for t in _users.get_teachers_by_course(course)
+    ]
+    return data
+
+
 def list_active() -> list:
     return [_serialize(c) for c in _courses.get_active()]
+
+
+def list_active_with_teachers() -> list:
+    return [_serialize_with_teachers(c) for c in _courses.get_active()]
 
 
 def get_by_id(course_id: str) -> Optional[dict]:

@@ -127,45 +127,45 @@ En `QuizzesView.vue`, el mismo tipo de organización adaptado a lo que aplica a 
 
 ### Parte A — Backend
 
-- [ ] **A-BE-1**: Agregar `UserQueryset.get_teachers_by_course(course)` en `app/api/users/querysets.py`
-- [ ] **A-BE-2**: Agregar `list_active_with_teachers()` en `app/api/courses/process.py` — incluye `teachers: [{id, first_name, last_name}]` por curso
-- [ ] **A-BE-3**: Agregar endpoint `GET /api/v1/courses/available` (auth requerida) en `app/api/courses/views.py`
+- [x] **A-BE-1**: Agregar `UserQueryset.get_teachers_by_course(course)` en `app/api/users/querysets.py`
+- [x] **A-BE-2**: Agregar `list_active_with_teachers()` en `app/api/courses/process.py` — incluye `teachers: [{id, first_name, last_name}]` por curso
+- [x] **A-BE-3**: Agregar endpoint `GET /api/v1/courses/available` (auth requerida) en `app/api/courses/views.py`
 
 ### Parte A — Frontend
 
-- [ ] **A-FE-1**: Agregar `activeTab` y barra de tabs en `DashboardView.vue`; envolver el contenido actual en tab "Resumen"
-- [ ] **A-FE-2**: Crear `MySnippetsTab.vue` — buscador, orden (fecha creación/edición/título), filtro por lenguaje/tag
-- [ ] **A-FE-3**: Cards de snippet con preview + expandir código completo
-- [ ] **A-FE-4**: Botón "Abrir en Playground" — setea el código en `usePlaygroundStore` y navega a `/`
-- [ ] **A-FE-5**: Agregar `listAvailable()` al API client de cursos
-- [ ] **A-FE-6**: Crear `AvailableCoursesTab.vue` — cards con docente(s) a cargo, destacando el curso propio
-- [ ] **A-FE-7**: Manejar estado "Sin docente asignado" cuando `teachers` está vacío
+- [x] **A-FE-1**: Agregar `activeTab` y barra de tabs en `DashboardView.vue`; envolver el contenido actual en tab "Resumen"
+- [x] **A-FE-2**: Crear `MySnippetsTab.vue` — buscador, orden (fecha creación/edición/título), filtro por lenguaje/tag
+- [x] **A-FE-3**: Cards de snippet con preview + expandir código completo
+- [x] **A-FE-4**: Botón "Abrir en Playground" — setea el código en `usePlaygroundStore` y navega a `/`
+- [x] **A-FE-5**: Agregar `listAvailable()` al API client de cursos
+- [x] **A-FE-6**: Crear `AvailableCoursesTab.vue` — cards con docente(s) a cargo, destacando el curso propio
+- [x] **A-FE-7**: Manejar estado "Sin docente asignado" cuando `teachers` está vacío
 
 ### Parte B — Backend/Frontend
 
-- [ ] **B-BE-1**: Agregar `created_at` a `get_my_progress` en `app/api/challenges/process.py`
-- [ ] **B-FE-1**: Agregar `created_at` a `ChallengeProgress` en `types/challenges.d.ts`
-- [ ] **B-FE-2**: Toolbar en `ChallengesPanel.vue`: orden por fecha/puntos
-- [ ] **B-FE-3**: Filtro entregado/no entregado
-- [ ] **B-FE-4**: Filtro manual/automática
-- [ ] **B-FE-5**: Chips para ocultar/mostrar grupos de dificultad completos
+- [x] **B-BE-1**: Agregar `created_at` a `get_my_progress` en `app/api/challenges/process.py`
+- [x] **B-FE-1**: Agregar `created_at` a `ChallengeProgress` en `types/challenges.d.ts`
+- [x] **B-FE-2**: Toolbar en `ChallengesPanel.vue`: orden por fecha/puntos
+- [x] **B-FE-3**: Filtro entregado/no entregado
+- [x] **B-FE-4**: Filtro manual/automática
+- [x] **B-FE-5**: Chips para ocultar/mostrar grupos de dificultad completos
 
 ### Parte C — Backend/Frontend
 
-- [ ] **C-BE-1**: Agregar `created_at` a `list_quizzes_for_user` en `app/api/quizzes/process.py`
-- [ ] **C-FE-1**: Agregar `created_at` a `QuizProgress` en `types/quizzes.d.ts`
-- [ ] **C-FE-2**: Toolbar en `QuizzesView.vue`: orden por fecha/puntos
-- [ ] **C-FE-3**: Filtro por estado (pendiente/completada/aprobada)
+- [x] **C-BE-1**: Agregar `created_at` a `list_quizzes_for_user` en `app/api/quizzes/process.py`
+- [x] **C-FE-1**: Agregar `created_at` a `QuizProgress` en `types/quizzes.d.ts`
+- [x] **C-FE-2**: Toolbar en `QuizzesView.vue`: orden por fecha/puntos
+- [x] **C-FE-3**: Filtro por estado (pendiente/completada/aprobada)
 
 ### Validación
 
-- [ ] **QA-1**: Verificar que las tabs del Dashboard no rompen el contenido actual (stats, heatmap, logros, ranking) al moverlo a "Resumen"
-- [ ] **QA-2**: Verificar búsqueda, orden y filtro de snippets en la nueva tab
-- [ ] **QA-3**: Verificar que "Abrir en Playground" carga el código correcto y navega bien
-- [ ] **QA-4**: Verificar que la tab "Cursos" muestra el/los docente(s) correctos por curso, y "Sin docente asignado" cuando corresponde
-- [ ] **QA-5**: Verificar que el curso propio del estudiante se destaca visualmente en la lista
-- [ ] **QA-6**: Verificar orden y filtros combinados en Retos (ej. dificultad + no entregado + manual)
-- [ ] **QA-7**: Verificar orden y filtro de estado en Evaluaciones
+- [x] **QA-1**: Verificar que las tabs del Dashboard no rompen el contenido actual (stats, heatmap, logros, ranking) al moverlo a "Resumen"
+- [x] **QA-2**: Verificar búsqueda, orden y filtro de snippets en la nueva tab
+- [x] **QA-3**: Verificar que "Abrir en Playground" carga el código correcto y navega bien
+- [x] **QA-4**: Verificar que la tab "Cursos" muestra el/los docente(s) correctos por curso, y "Sin docente asignado" cuando corresponde
+- [x] **QA-5**: Verificar que el curso propio del estudiante se destaca visualmente en la lista
+- [x] **QA-6**: Verificar orden y filtros combinados en Retos (ej. dificultad + no entregado + manual)
+- [x] **QA-7**: Verificar orden y filtro de estado en Evaluaciones
 
 ## Requerimientos (Gherkin)
 

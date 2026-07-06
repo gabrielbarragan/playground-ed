@@ -50,3 +50,11 @@ class AttemptQueryset(BaseQueryset):
 
     def has_pending_review(self, user, challenge) -> bool:
         return self.model.objects(user=user, challenge=challenge, review_status="pending").count() > 0
+
+    def count_passed_users(self, challenge, user_ids) -> int:
+        """Cuenta usuarios distintos que aprobaron el reto, restringido a `user_ids`
+        (para que el ratio sea estrictamente sobre los estudiantes de un curso puntual,
+        no sobre todos los que alguna vez aprobaron el reto en cualquier curso)."""
+        return len(
+            self.model.objects(challenge=challenge, passed=True, user__in=user_ids).distinct("user")
+        )

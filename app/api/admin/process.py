@@ -4,10 +4,16 @@ from typing import Optional
 from app.api.admin.querysets import AdminUserQueryset
 from app.api.courses.querysets import CourseQueryset
 from app.api.dashboard.querysets import ActivityQueryset
+from app.api.challenges.querysets import ChallengeQueryset, AttemptQueryset as ChallengeAttemptQueryset
+from app.api.quizzes.querysets import QuizQueryset, AttemptQueryset as QuizAttemptQueryset
 
 _users = AdminUserQueryset()
 _courses = CourseQueryset()
 _activity = ActivityQueryset()
+_challenges = ChallengeQueryset()
+_challenge_attempts = ChallengeAttemptQueryset()
+_quizzes = QuizQueryset()
+_quiz_attempts = QuizAttemptQueryset()
 
 
 def _serialize_user(user) -> dict:
@@ -169,3 +175,77 @@ def get_global_stats(admin_course_ids: Optional[list[str]] = None) -> dict:
         },
         "courses": courses_summary,
     }
+
+
+def get_course_detail(course_id: str) -> dict:
+    course = _courses.get_by_id(course_id)
+    if not course:
+        raise ValueError("Curso no encontrado")
+
+    student_ids = [u.id for u in _users.get_by_course(course)]
+    total_students = len(student_ids)
+
+    challenges = [
+        {
+            "id": str(c.id),
+            "title": c.title,
+            "difficulty": c.difficulty,
+            "points": c.points,
+            "requires_review": c.requires_review,
+            "is_active": c.is_active,
+            "passed_count": _challenge_attempts.count_passed_users(c, student_ids),
+        }
+        for c in _challenges.get_by_course(course, include_inactive=True)
+    ]
+
+    quizzes = [
+        {
+            "id": str(q.id),
+            "title": q.title,
+            "passing_score": q.passing_score,
+            "is_active": q.is_active,
+            "attempts_count": _quiz_attempts.count_by_quiz_scoped(q, student_ids),
+        }
+        for q in _quizzes.get_by_course(course)
+    ]
+
+    return {
+        "course": {
+            "id": str(course.id),
+            "name": course.name,
+            "code": course.code,
+            "description": course.description,
+            "is_active": course.is_active,
+        },
+        "total_students": total_students,
+        "challenges": challenges,
+        "quizzes": quizzes,
+    }
+
+
+def list_available_challenges_for_course(course_id: str) -> dict:
+    course = _courses.get_by_id(course_id)
+    if not course:
+        raise ValueError("Curso no encontrado")
+
+    result = [
+        {"id": str(c.id), "title": c.title, "difficulty": c.difficulty, "points": c.points}
+        for c in _challenges.get_all(include_inactive=False)
+        if course not in c.courses
+    ]
+    return {"total": len(result), "challenges": result}
+
+
+def add_challenge_to_course(course_id: str, challenge_id: str) -> dict:
+    course = _courses.get_by_id(course_id)
+    if not course:
+        raise ValueError("Curso no encontrado")
+    challenge = _challenges.get_by_id(challenge_id)
+    if not challenge:
+        raise ValueError("Reto no encontrado")
+    if course in challenge.courses:
+        raise ValueError("El reto ya está asignado a este curso")
+
+    challenge.courses.append(course)
+    challenge.save()
+    return get_course_detail(course_id)

@@ -39,6 +39,7 @@ export interface ChallengeProgress {
   has_auto_grading: boolean
   status: 'passed' | 'pending_review' | 'unsolved'
   courses: { id: string; name: string; code: string }[]
+  created_at: string
 }
 
 export interface TestCaseResult {

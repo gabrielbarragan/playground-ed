@@ -33,6 +33,44 @@ export interface CreateCoursePayload {
   description?: string
 }
 
+export interface CourseDetailChallenge {
+  id: string
+  title: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  points: number
+  requires_review: boolean
+  is_active: boolean
+  passed_count: number
+}
+
+export interface CourseDetailQuiz {
+  id: string
+  title: string
+  passing_score: number
+  is_active: boolean
+  attempts_count: number
+}
+
+export interface CourseDetail {
+  course: {
+    id: string
+    name: string
+    code: string
+    description: string
+    is_active: boolean
+  }
+  total_students: number
+  challenges: CourseDetailChallenge[]
+  quizzes: CourseDetailQuiz[]
+}
+
+export interface AvailableChallenge {
+  id: string
+  title: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  points: number
+}
+
 export interface GlobalStats {
   users: {
     active: number
@@ -79,6 +117,23 @@ export const adminApi = {
 
   async toggleCourse(courseId: string): Promise<AdminCourse> {
     const { data } = await apiClient.patch(`/api/v1/admin/courses/${courseId}/toggle`)
+    return data
+  },
+
+  async getCourseDetail(courseId: string): Promise<CourseDetail> {
+    const { data } = await apiClient.get<CourseDetail>(`/api/v1/admin/courses/${courseId}/detail`)
+    return data
+  },
+
+  async listAvailableChallenges(courseId: string): Promise<{ total: number; challenges: AvailableChallenge[] }> {
+    const { data } = await apiClient.get(`/api/v1/admin/courses/${courseId}/available-challenges`)
+    return data
+  },
+
+  async addChallengeToCourse(courseId: string, challengeId: string): Promise<CourseDetail> {
+    const { data } = await apiClient.post<CourseDetail>(`/api/v1/admin/courses/${courseId}/challenges`, {
+      challenge_id: challengeId,
+    })
     return data
   },
 

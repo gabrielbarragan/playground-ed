@@ -22,6 +22,9 @@ class UserQueryset(BaseQueryset):
     def get_ranking_by_course(self, course, limit: int = 20):
         return self.model.objects(course=course, is_active=True).order_by("-total_points").limit(limit)
 
+    def get_teachers_by_course(self, course):
+        return self.model.objects(is_admin=True, is_active=True, assigned_courses=course)
+
     def add_points(self, user: User, points: int) -> User:
         user.total_points += points
         user.save()

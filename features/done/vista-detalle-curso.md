@@ -120,35 +120,35 @@ Al hacer click en un curso desde la pestaña "Cursos", abrir una vista de detall
 
 ### Backend
 
-- [ ] **BE-1**: Agregar `AttemptQueryset.count_passed_users(challenge)` en `app/api/challenges/querysets.py` (cuenta usuarios distintos con `passed=True`)
-- [ ] **BE-2**: Implementar `get_course_detail(course_id, admin_course_ids)` en `app/api/admin/process.py` — curso, `total_students`, lista de retos con `passed_count`, lista de quizzes con `attempts_count`
-- [ ] **BE-3**: Implementar `list_available_challenges_for_course(course_id)` — retos activos no asignados al curso
-- [ ] **BE-4**: Implementar `add_challenge_to_course(course_id, challenge_id)` — valida duplicado, hace append incremental a `challenge.courses`
-- [ ] **BE-5**: Agregar `AddChallengeToCourseSerializer` en `app/api/admin/serializer.py`
-- [ ] **BE-6**: Agregar endpoint `GET /api/v1/admin/courses/{course_id}/detail` en `app/api/admin/views.py`
-- [ ] **BE-7**: Agregar endpoint `GET /api/v1/admin/courses/{course_id}/available-challenges`
-- [ ] **BE-8**: Agregar endpoint `POST /api/v1/admin/courses/{course_id}/challenges`
+- [x] **BE-1**: Agregar `AttemptQueryset.count_passed_users(challenge)` en `app/api/challenges/querysets.py` (cuenta usuarios distintos con `passed=True`)
+- [x] **BE-2**: Implementar `get_course_detail(course_id, admin_course_ids)` en `app/api/admin/process.py` — curso, `total_students`, lista de retos con `passed_count`, lista de quizzes con `attempts_count`
+- [x] **BE-3**: Implementar `list_available_challenges_for_course(course_id)` — retos activos no asignados al curso
+- [x] **BE-4**: Implementar `add_challenge_to_course(course_id, challenge_id)` — valida duplicado, hace append incremental a `challenge.courses`
+- [x] **BE-5**: Agregar `AddChallengeToCourseSerializer` en `app/api/admin/serializer.py`
+- [x] **BE-6**: Agregar endpoint `GET /api/v1/admin/courses/{course_id}/detail` en `app/api/admin/views.py`
+- [x] **BE-7**: Agregar endpoint `GET /api/v1/admin/courses/{course_id}/available-challenges`
+- [x] **BE-8**: Agregar endpoint `POST /api/v1/admin/courses/{course_id}/challenges`
 
 ### Frontend
 
-- [ ] **FE-1**: Agregar tipos `CourseDetail`, `CourseDetailChallenge`, `CourseDetailQuiz`, `AvailableChallenge` en `adminApi.ts`
-- [ ] **FE-2**: Agregar métodos `getCourseDetail()`, `listAvailableChallenges()`, `addChallengeToCourse()` en `adminApi.ts`
-- [ ] **FE-3**: Agregar `@click` en cada `<li>` de la lista de cursos (`AdminView.vue`) que abre el detalle (ref `viewingCourseId`)
-- [ ] **FE-4**: Crear `CourseDetailPanel.vue` con header, stat cards y botón volver
-- [ ] **FE-5**: Sección "Retos" en `CourseDetailPanel.vue` con tabla y ratio `passed_count/total_students`
-- [ ] **FE-6**: Sección "Evaluaciones" en `CourseDetailPanel.vue` con tabla y ratio `attempts_count/total_students`
-- [ ] **FE-7**: Manejar estados vacíos (sin retos, sin evaluaciones, sin estudiantes — evitar división por cero en el ratio)
-- [ ] **FE-8**: Crear `AddChallengeToCourseModal.vue` con filtro de texto client-side y botón "Agregar" por fila
-- [ ] **FE-9**: Integrar el modal en `CourseDetailPanel.vue` — al agregar un reto, refrescar el detalle del curso
+- [x] **FE-1**: Agregar tipos `CourseDetail`, `CourseDetailChallenge`, `CourseDetailQuiz`, `AvailableChallenge` en `adminApi.ts`
+- [x] **FE-2**: Agregar métodos `getCourseDetail()`, `listAvailableChallenges()`, `addChallengeToCourse()` en `adminApi.ts`
+- [x] **FE-3**: Agregar `@click` en cada `<li>` de la lista de cursos (`AdminView.vue`) que abre el detalle (ref `viewingCourseId`)
+- [x] **FE-4**: Crear `CourseDetailPanel.vue` con header, stat cards y botón volver
+- [x] **FE-5**: Sección "Retos" en `CourseDetailPanel.vue` con tabla y ratio `passed_count/total_students`
+- [x] **FE-6**: Sección "Evaluaciones" en `CourseDetailPanel.vue` con tabla y ratio `attempts_count/total_students`
+- [x] **FE-7**: Manejar estados vacíos (sin retos, sin evaluaciones, sin estudiantes — evitar división por cero en el ratio)
+- [x] **FE-8**: Crear `AddChallengeToCourseModal.vue` con filtro de texto client-side y botón "Agregar" por fila
+- [x] **FE-9**: Integrar el modal en `CourseDetailPanel.vue` — al agregar un reto, refrescar el detalle del curso
 
 ### Validación
 
-- [ ] **QA-1**: Verificar que al hacer click en un curso se muestra su detalle con los datos correctos
-- [ ] **QA-2**: Verificar que el conteo de estudiantes que aprobaron un reto cuenta estudiantes distintos, no intentos
-- [ ] **QA-3**: Verificar que el modal de agregar reto solo lista retos que no están ya en el curso
-- [ ] **QA-4**: Verificar que agregar un reto ya asignado al curso devuelve error y no duplica la referencia
-- [ ] **QA-5**: Verificar que un curso sin estudiantes muestra el estado vacío en vez de un ratio con división por cero
-- [ ] **QA-6**: Verificar que el botón "Volver a Cursos" regresa a la lista sin perder el estado de la pestaña
+- [x] **QA-1**: Verificar que al hacer click en un curso se muestra su detalle con los datos correctos
+- [x] **QA-2**: Verificar que el conteo de estudiantes que aprobaron un reto cuenta estudiantes distintos, no intentos
+- [x] **QA-3**: Verificar que el modal de agregar reto solo lista retos que no están ya en el curso
+- [x] **QA-4**: Verificar que agregar un reto ya asignado al curso devuelve error y no duplica la referencia
+- [x] **QA-5**: Verificar que un curso sin estudiantes muestra el estado vacío en vez de un ratio con división por cero
+- [x] **QA-6**: Verificar que el botón "Volver a Cursos" regresa a la lista sin perder el estado de la pestaña
 
 ## Requerimientos (Gherkin)
 
