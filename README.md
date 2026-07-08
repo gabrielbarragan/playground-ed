@@ -1,4 +1,4 @@
-# ofline_playground
+# Python Education playground
 
 Plataforma educativa de programación Python con editor en tiempo real, ejecución segura en sandbox, sistema de retos, evaluaciones y panel de seguimiento para docentes.
 

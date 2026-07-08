@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useChallengesStore } from '@/stores/useChallengesStore'
 import type { ChallengeProgress } from '@/types/challenges'
 

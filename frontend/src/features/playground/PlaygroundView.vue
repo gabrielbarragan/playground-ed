@@ -55,7 +55,7 @@
     </header>
 
     <!-- Body -->
-    <main ref="bodyRef" class="playground-body">
+    <main class="playground-body">
       <!-- Challenges panel (left) -->
       <ChallengesPanel
         v-if="showChallengesPanel"
@@ -64,6 +64,11 @@
         @select="onChallengeSelect"
       />
 
+      <!-- Editor + output workspace: takes the space left over after the
+           challenges panel, so editorSize/output percentages are relative
+           to it instead of the full body width (avoids the pair overflowing
+           past the viewport when the challenges panel is open). -->
+      <div ref="bodyRef" class="workspace">
       <!-- Editor pane -->
       <section class="pane" :style="editorPaneStyle">
         <!-- Student snippet view banner -->
@@ -237,6 +242,7 @@
           <CanvasRenderer v-show="outputMode === 'canvas'" ref="canvasRef" />
         </div>
       </section>
+      </div>
     </main>
 
     <SaveSnippetModal
@@ -663,6 +669,18 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
+/* Ocupa el espacio restante tras el panel de retos (ancho fijo 280px);
+   sin esto, editorSize/outputSize se calculan sobre el ancho total del
+   body y el par de paneles se desborda 280px fuera de la ventana cuando
+   el panel de retos está abierto. */
+.workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .pane {
   display: flex;
   flex-direction: column;
@@ -1069,6 +1087,10 @@ onBeforeUnmount(() => {
 /* ── Responsive ──────────────────────────────────────────── */
 @media (max-width: 768px) {
   .playground-body {
+    flex-direction: column;
+  }
+
+  .workspace {
     flex-direction: column;
   }
 
