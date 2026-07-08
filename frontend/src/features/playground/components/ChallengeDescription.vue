@@ -189,6 +189,8 @@ const attemptTitle = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ch-header-top {
@@ -196,6 +198,14 @@ const attemptTitle = computed(() => {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ch-header-top > * {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .diff-badge {
@@ -228,6 +238,8 @@ const attemptTitle = computed(() => {
   font-size: 0.95rem;
   font-weight: 700;
   color: #cdd6f4;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .ch-courses {
@@ -261,7 +273,21 @@ const attemptTitle = computed(() => {
 .ch-body::-webkit-scrollbar-track { background: transparent; }
 .ch-body::-webkit-scrollbar-thumb { background: #313244; border-radius: 2px; }
 
-.ch-section { display: flex; flex-direction: column; gap: 0.4rem; }
+/* Cada sección directa del body es un ítem flex en un contenedor columna;
+   sin min-width:0 su ancho mínimo automático es el min-content, lo que
+   permite que texto sin espacios (errores, feedback) empuje el borde. */
+.ch-body > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+}
 
 .ch-section-label {
   font-size: 0.65rem;
@@ -540,12 +566,16 @@ const attemptTitle = computed(() => {
   font-style: italic;
   border-top: 1px solid #313244;
   padding-top: 0.5rem;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .ch-pending-note {
   font-size: 0.75rem;
   color: #fab387;
   font-style: italic;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* ── Funciones requeridas ─────────────────────────────── */
@@ -570,6 +600,8 @@ const attemptTitle = computed(() => {
   background: #2a1a1a;
   border: 1px solid #f38ba840;
   font-size: 0.78rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ch-ast-icon { flex-shrink: 0; font-size: 0.9rem; }
@@ -578,6 +610,10 @@ const attemptTitle = computed(() => {
   color: #f38ba8;
   line-height: 1.5;
   font-family: 'JetBrains Mono', monospace;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* ── Bonus de líneas ──────────────────────────────────── */
@@ -590,11 +626,20 @@ const attemptTitle = computed(() => {
   background: #1e2a1e;
   border: 1px solid #a6e3a125;
   font-size: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ch-bonus-icon { flex-shrink: 0; font-size: 0.8rem; }
 
-.ch-bonus-text { color: #a6e3a1; line-height: 1.4; }
+.ch-bonus-text {
+  color: #a6e3a1;
+  line-height: 1.4;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
 .ch-bonus-text strong { color: #a6e3a1; }
 
 .ch-bonus-text--miss {

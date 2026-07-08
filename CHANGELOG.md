@@ -1,5 +1,19 @@
 # Changelog
 
+## Fix de overflow y botones inaccesibles en el Playground
+
+- **Fecha**: 2026-07-07
+- **Rama**: `fix/challenges-open-doesntwork`
+
+### Cambios
+
+- fix(frontend): agregar `ref` al import de Vue faltante en `ChallengesPanel.vue` — el `setup()` lanzaba `ReferenceError: ref is not defined` al abrir el panel "Retos", error no controlado que rompía el ciclo de render de `PlaygroundView` y dejaba toda la barra de botones (Limpiar, Guardar, Mis Snippets, Retos, Logros) sin responder a clics
+- fix(frontend): agregar `min-width:0`/`max-width:100%`/`overflow-wrap:break-word` en `ChallengeDescription.vue` — protecciones de wrap faltaban en `.ch-header`/`.ch-title`/`.ch-fn-tag` (título y funciones requeridas), `.ch-body > *`/`.ch-section` (contenedores flex en columna sin min-width:0, vulnerables al bug clásico de flexbox), y en textos dinámicos sin protección (`.ch-ast-msg`, `.ch-feedback`, `.ch-pending-note`, `.ch-bonus-text`)
+- fix(frontend): envolver editor + divisor + panel de salida en un nuevo `<div class="workspace">` (`PlaygroundView.vue`) — causa raíz del desborde de la descripción del reto: `editorSize`/`outputSize` se calculaban como porcentaje del ancho **total** de `.playground-body`, sin descontar los 280px fijos del panel "Retos" cuando estaba abierto; como `.pane` tiene `flex-shrink:0`, el conjunto se desbordaba ~285px fuera de la ventana, recortado de forma invisible por `overflow:hidden` (sin scrollbar). El wrapper `.workspace` (`flex:1; min-width:0`) hace que los porcentajes se calculen sobre el espacio restante
+- fix(frontend): mover `ref="bodyRef"` (usado para calcular el ancho al arrastrar el divisor entre paneles) del `<main>` al nuevo `.workspace` — corrige la sensibilidad del arrastre cuando el panel "Retos" está abierto
+
+---
+
 ## Vista de detalle de curso (Docente)
 
 - **Fecha**: 2026-07-05
